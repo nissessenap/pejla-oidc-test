@@ -1,0 +1,25 @@
+name: pejla report
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write # lets the job ask GitHub for a token that says which repo it is
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - run: go install github.com/NissesSenap/pejla/cmd/pejla@92428a29e02cdf666bf2f35993ac8e85ed85b21e
+      - run: pejla report
+        env:
+          PEJLA_SERVER: ${{ vars.PEJLA_SERVER }}
